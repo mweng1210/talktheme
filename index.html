@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>톡테마 메이커 · 카카오톡 테마 만들기</title>
+  <meta name="description" content="브라우저에서 카카오톡 사용자 테마를 편집하고 iOS .ktheme, Android 테마 프로젝트로 내보내는 비공식 도구">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%232E6BF6'/%3E%3Cpath d='M32 16c-10 0-18 6.3-18 14.2 0 5 3.2 9.4 8 12l-1.6 6.8 7.4-4.4c1.4.2 2.8.3 4.2.3 10 0 18-6.4 18-14.4S42 16 32 16z' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4c-4.7 0-8.5 3-8.5 6.9 0 2.4 1.4 4.4 3.6 5.7l-.7 3.2 3.4-2.1c.7.1 1.4.2 2.2.2 4.7 0 8.5-3.1 8.5-7S16.7 4 12 4z"/></svg></span>
+      <div><b>톡테마 메이커</b><small>카카오톡 테마를 브라우저에서</small></div>
+    </div>
+    <div class="top-actions">
+      <label class="btn ghost" title="ktheme, Android 소스 zip, 프로젝트 json"><input type="file" id="importInput" accept=".ktheme,.zip,.json" hidden>불러오기</label>
+      <button class="btn ghost" id="saveProject">프로젝트 저장</button>
+      <button class="btn primary" data-go="export">내보내기</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidenav" id="sidenav">
+      <button class="nav-pill active" data-sec="start"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.3 8.8v6.4l5-3.2z"/></svg>시작하기</button>
+      <button class="nav-pill" data-sec="palette"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.9 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8h2.2a3.7 3.7 0 0 0 3.7-3.7C20.5 6.9 16.7 3.5 12 3.5z"/><circle cx="7.6" cy="11.5" r=".9"/><circle cx="10" cy="7.8" r=".9"/><circle cx="14.4" cy="7.8" r=".9"/></svg>빠른 색 조합</button>
+      <button class="nav-pill" data-sec="colors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5s-6 6.4-6 10.6a6 6 0 0 0 12 0C18 9.9 12 3.5 12 3.5z"/></svg>세부 색상</button>
+      <button class="nav-pill" data-sec="images"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m20.5 16-4.8-4.8L6 19.5"/></svg>이미지</button>
+      <button class="nav-pill" data-sec="bubbles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5c-4.7 0-8.5 3-8.5 6.8 0 2.3 1.4 4.4 3.6 5.6l-.7 3.1 3.3-2c.7.1 1.5.2 2.3.2 4.7 0 8.5-3 8.5-6.9S16.7 4.5 12 4.5z"/></svg>말풍선</button>
+      <button class="nav-pill" data-sec="export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>내보내기</button>
+    </nav>
+
+    <main class="editor" id="editor"></main>
+
+    <aside class="preview">
+      <div class="preview-tabs" id="previewTabs">
+        <button class="chip active" data-screen="friends">친구</button>
+        <button class="chip" data-screen="chats">채팅</button>
+        <button class="chip" data-screen="room">채팅방</button>
+        <button class="chip" data-screen="passcode">잠금화면</button>
+      </div>
+      <div id="phoneWrap" class="phone-wrap"></div>
+      <p class="preview-note">미리보기는 실제 카카오톡 화면을 단순화한 근사치예요.</p>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="dropveil" id="dropveil"><div>파일을 놓으면 불러올게요<br><small>.ktheme · Android 소스 zip · 프로젝트 json</small></div></div>
+
+  <footer class="foot">
+    카카오에서 만든 공식 도구가 아니에요. 카카오톡 사용자 테마 제작 가이드(25.11.0)를 기준으로 만들었어요. 모든 작업은 내 브라우저 안에서만 처리돼요.
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
