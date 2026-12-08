@@ -77,7 +77,9 @@ export async function renderPreview(el, theme, screen) {
     const cx = Math.round(s.cap[0] * 3), cy = Math.round(s.cap[1] * 3);
     const sl = [cy, Math.max(0, w - cx - 3), Math.max(0, h - cy - 3), cx];
     const bw = sl.map(x => (x / 3).toFixed(2) + 'px').join(' ');
-    const pad = s.insets.map(x => x + 'px').join(' ');
+    // insets는 [위, 왼쪽, 아래, 오른쪽] 순서, CSS padding은 위·오른쪽·아래·왼쪽 순서
+    const [pt, pl, pb, pr] = s.insets;
+    const pad = `${pt}px ${pr}px ${pb}px ${pl}px`;
     return `<div class="ph-bubble ${side}" style="padding:${pad};min-width:${w / 3}px;min-height:${h / 3}px;color:var(--${side === 'me' ? 'meText' : 'youText'})"><span class="bimg" style="border-width:${bw};border-image:url(${b.url}) ${sl.join(' ')} fill stretch"></span><span class="btxt">${text}</span></div>`;
   };
 
